@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  clerkId       String    @unique
+  email         String    @unique
+  firstName     String?
+  lastName      String?
+  imageUrl      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  conversations Conversation[]
+  
+  @@map("users")
+}
+
+model Conversation {
+  id          String    @id @default(cuid())
+  title       String?
+  userId      String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    Message[]
+  summaries   Summary[]
+  
+  @@map("conversations")
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  content        String
+  role           String    // "user" | "assistant" | "system"
+  model          String?
+  conversationId String
+  createdAt      DateTime  @default(now())
+  
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  @@map("messages")
+}
+
+model Summary {
+  id             String    @id @default(cuid())
+  content        String    // The summarized content
+  originalCount  Int       // Number of messages that were summarized
+  conversationId String
+  createdAt      DateTime  @default(now())
+  
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  
+  @@map("summaries")
+}
