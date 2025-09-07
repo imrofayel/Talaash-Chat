@@ -29,6 +29,7 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "../ui/alert-dialog";
+import { ToneSelector } from "@/components/ui/tone-selector"; // ✅ Import ToneSelector
 
 type ModelOption = {
 	name: string;
@@ -257,7 +258,6 @@ ${error}
 									isModelSelectionEnabled ? "opacity-100" : "opacity-30"
 								}`}
 							>
-								{/** biome-ignore lint/performance/noImgElement: <> */}
 								<img
 									src={getModelIcon(getModelNameBySlug(model), theme)}
 									alt="Provider Icon"
@@ -291,34 +291,32 @@ ${error}
 									disabled={!isModelSelectionEnabled}
 									className="hover:!bg-[#e5f0df] dark:!bg-emerald-950 dark:border-white/10 dark:!text-white/90 hover:border hover:border-[#899c8d] hover:!text-[#435346] dark:hover:!bg-emerald-900/50 rounded-xl"
 								>
-									{/* getModelIcon */}
-									{
-										<div className="flex items-center gap-2">
-											{/** biome-ignore lint/performance/noImgElement: <> */}
-											<img
-												src={getModelIcon(modelOption.name, theme)}
-												alt="Provider Icon"
-												width="20px"
-												className={cn(
-													(getModelIcon(modelOption.name, theme).includes(
-														"deepseek",
+									<div className="flex items-center gap-2">
+										<img
+											src={getModelIcon(modelOption.name, theme)}
+											alt="Provider Icon"
+											width="20px"
+											className={cn(
+												(getModelIcon(modelOption.name, theme).includes(
+													"deepseek",
+												) ||
+													getModelIcon(modelOption.name, theme).includes(
+														"qwen",
 													) ||
-														getModelIcon(modelOption.name, theme).includes(
-															"qwen",
-														) ||
-														getModelIcon(modelOption.name, theme).includes(
-															"meta",
-														)) &&
-														"w-[23px]",
-												)}
-											/>
-											{modelOption.name.replace(/\s*\(.*\)$/, "")}
-										</div>
-									}
+													getModelIcon(modelOption.name, theme).includes(
+														"meta",
+													)) &&
+													"w-[23px]",
+											)}
+										/>
+										{modelOption.name.replace(/\s*\(.*\)$/, "")}
+									</div>
 								</DropdownMenuItem>
 							))}
 						</DropdownMenuContent>
 					</DropdownMenu>
+
+					<ToneSelector />
 
 					<div className="flex justify-start px-2 mb-3">
 						<AlertDialog>
@@ -354,18 +352,6 @@ ${error}
 							</AlertDialogContent>
 						</AlertDialog>
 					</div>
-
-					{/* Image Generator - Disabled for now due to cost of API */}
-
-					{/* <Link href="/imagine">
-						<Button
-							variant="ghost"
-							aria-label="Select Model"
-							className={`h-8 w-auto gap-1 bg-[#fcf8f2] text-[#435346] border p-1 !px-2 hover:bg-[#fcf8f2]  text-[17px] hover:text-[#435346] font-normal [&_svg]:!size-[18px]!cursor-pointer rounded-xl`}
-						>
-							Image Generator
-						</Button>
-					</Link> */}
 				</div>
 			</PromptInputActions>
 		</div>

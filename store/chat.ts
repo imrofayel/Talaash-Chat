@@ -4,6 +4,13 @@ import { nanoid } from "nanoid";
 
 type ChatMode = "chat";
 type ModelType = string;
+type Tone =
+	| "friend"
+	| "formal"
+	| "teacher"
+	| "enthusiastic"
+	| "terse"
+	| "custom";
 
 type ChatStore = {
 	messages: ChatMessage[];
@@ -29,6 +36,10 @@ type ChatStore = {
 	setVoiceRate: (rate: number) => void;
 	voicePitch: number;
 	setVoicePitch: (pitch: number) => void;
+	tone: Tone;
+	setTone: (t: Tone) => void;
+	customTone: string;
+	setCustomTone: (t: string) => void;
 };
 
 export const useChatStore = create<ChatStore>((set) => ({
@@ -50,7 +61,7 @@ export const useChatStore = create<ChatStore>((set) => ({
 	updateLastMessage: (content) =>
 		set((state) => {
 			const lastMessageIndex = state.messages.length - 1;
-			if (lastMessageIndex < 0) return state; // No messages yet
+			if (lastMessageIndex < 0) return state;
 
 			const updatedMessages = [...state.messages];
 			updatedMessages[lastMessageIndex] = {
@@ -62,9 +73,9 @@ export const useChatStore = create<ChatStore>((set) => ({
 		}),
 	isStreaming: false,
 	setIsStreaming: (streaming) => set({ isStreaming: streaming }),
-	mode: "chat", // Default mode is chat
+	mode: "chat",
 	setMode: (mode) => set({ mode: mode }),
-	model: "mistralai/mistral-7b-instruct:free", // Default model
+	model: "mistralai/mistral-7b-instruct:free",
 	setModel: (model) => set({ model: model }),
 	isReading: false,
 	stopReading: () => {
@@ -77,4 +88,8 @@ export const useChatStore = create<ChatStore>((set) => ({
 	setVoiceRate: (rate) => set({ voiceRate: rate }),
 	voicePitch: 1,
 	setVoicePitch: (pitch) => set({ voicePitch: pitch }),
+	tone: "friend",
+	setTone: (tone) => set({ tone }),
+	customTone: "",
+	setCustomTone: (customTone) => set({ customTone }),
 }));
