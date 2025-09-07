@@ -11,22 +11,19 @@ import { cn } from "@/lib/utils";
 import { useChatStore } from "@/store/chat";
 import { useRef } from "react";
 import { stripMarkdown } from "@/lib/utils";
-
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-	AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { toneToSystemInstruction } from "@/lib/tones";
 
 export function Chat() {
-	const { messages, isReading, stopReading, voice, voiceRate, voicePitch } =
-		useChatStore();
+	const {
+		messages,
+		isReading,
+		stopReading,
+		voice,
+		voiceRate,
+		voicePitch,
+		tone,
+	} = useChatStore();
+
 	const speakingRef = useRef<SpeechSynthesisUtterance | null>(null);
 
 	const handleCopy = (content: string) => {
@@ -57,6 +54,9 @@ export function Chat() {
 		window.speechSynthesis.speak(utterance);
 	};
 
+	/** Prepare system instruction based on tone */
+	const systemInstruction = toneToSystemInstruction(tone);
+
 	return (
 		<ChatContainer className="flex flex-col gap-3 scrollbar-hidden !text-[#435346] !pb-[120px] pt-6 px-2 alpina w-full z-10">
 			{messages.length === 0 && (
@@ -78,11 +78,12 @@ export function Chat() {
 						message={message}
 						className={cn(
 							message.role === "user" &&
-								"!bg-[#e5f0df] dark:!bg-emerald-900/50 dark:border-white/10 border-[#899c8d]  border !text-[21px] dark:text-white/85 !py-1 px-2.5",
+								"!bg-[#e5f0df] dark:!bg-emerald-900/50 dark:border-white/10 border-[#899c8d] border !text-[21px] dark:text-white/85 !py-1 px-2.5",
 						)}
 					>
 						{message.content}
 					</MessageContent>
+
 					{message.role === "assistant" && (
 						<MessageActions
 							className={cn("mt-2 gap-4", message.content === "" && "hidden")}
@@ -101,9 +102,10 @@ export function Chat() {
 									onClick={() => handleCopy(message.content)}
 									type="button"
 								>
-									<div className="i-solar:copy-linear cursor-pointer dark:!text-white/70 hover:opacity-80 opacity-100  text-[22px]" />
+									<div className="i-solar:copy-linear cursor-pointer dark:!text-white/70 hover:opacity-80 opacity-100 text-[22px]" />
 								</button>
 							</MessageAction>
+
 							<MessageAction
 								tooltip={isReading ? "Stop reading" : "Read aloud"}
 							>
@@ -113,7 +115,7 @@ export function Chat() {
 								>
 									<div
 										className={cn(
-											" cursor-pointer hover:opacity-80 opacity-100 dark:!text-white/70 !text-[23px]",
+											"cursor-pointer hover:opacity-80 opacity-100 dark:!text-white/70 !text-[23px]",
 											isReading
 												? "i-solar:volume-cross-line-duotone"
 												: "i-solar:volume-loud-line-duotone",
