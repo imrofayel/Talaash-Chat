@@ -148,11 +148,27 @@ export function ChatInput() {
 						const jsonData = JSON.parse(chunk);
 						if (jsonData.content) {
 							accumulatedText = jsonData.content;
-							updateLastMessage(accumulatedText);
+							// Clean up special tokens that some models include
+							const cleanedText = accumulatedText
+								.replace(/<s>/g, "")
+								.replace(/\[OUT\]/g, "")
+								.replace(/<\|im_start\|>/g, "")
+								.replace(/<\|im_end\|>/g, "")
+								.replace(/<\|endoftext\|>/g, "")
+								.trim();
+							updateLastMessage(cleanedText);
 						}
 					} catch {
 						accumulatedText += chunk;
-						updateLastMessage(accumulatedText);
+						// Clean up special tokens that some models include
+						const cleanedText = accumulatedText
+							.replace(/<s>/g, "")
+							.replace(/\[OUT\]/g, "")
+							.replace(/<\|im_start\|>/g, "")
+							.replace(/<\|im_end\|>/g, "")
+							.replace(/<\|endoftext\|>/g, "")
+							.trim();
+						updateLastMessage(cleanedText);
 					}
 				}
 			} catch (error) {

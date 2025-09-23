@@ -3,6 +3,7 @@ import { Chat } from "@/components/chat";
 import Link from "next/link";
 import ThemeSwitcher from "@/components/theme-switchr";
 import ExportMenu from "@/components/export-menu";
+import AuthButton from "@/components/auth-button";
 
 export default function Home() {
 	return (
@@ -13,6 +14,7 @@ export default function Home() {
 				<div className="sm:fixed right-6 flex gap-3">
 					<ExportMenu />
 					<ThemeSwitcher />
+					<AuthButton />
 
 					<Link
 						href="https://github.com/imrofayel/talaash-chat"
