@@ -6,20 +6,32 @@ import { prisma } from "@/lib/prisma";
 
 export async function POST() {
 	try {
-		const { userId } = auth();
+		const { userId } = await auth();
 
 		if (!userId) {
 			return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 		}
 
 		// Get user data from Clerk
-		const clerkUser = await clerkClient.users.getUser(userId);
+		let clerkUser: any;
+		try {
+			const client = await clerkClient();
+			clerkUser = await client.users.getUser(userId);
+		} catch (error: unknown) {
+			// Check if it's a "not found" error
+			const isNotFoundError =
+				(error as any)?.status === 404 ||
+				(error as any)?.message?.includes("not found") ||
+				(error as any)?.message?.includes("User not found");
 
-		if (!clerkUser) {
-			return NextResponse.json(
-				{ error: "User not found in Clerk" },
-				{ status: 404 },
-			);
+			if (isNotFoundError) {
+				return NextResponse.json(
+					{ error: "User not found in Clerk" },
+					{ status: 404 },
+				);
+			}
+			// Re-throw unexpected errors
+			throw error;
 		}
 
 		// Sync user with database (upsert to handle existing users)
