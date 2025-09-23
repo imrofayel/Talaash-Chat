@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider } from "next-themes";
+import { ClerkProvider } from "@clerk/nextjs";
 
 export const metadata: Metadata = {
 	title: "Talaash - your friendly AI.",
@@ -17,9 +18,11 @@ export default function RootLayout({
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<body>
-				<ThemeProvider attribute="class" defaultTheme="light">
-					{children}
-				</ThemeProvider>
+				<ClerkProvider>
+					<ThemeProvider attribute="class" defaultTheme="light">
+						{children}
+					</ThemeProvider>
+				</ClerkProvider>
 				<Analytics />
 			</body>
 		</html>
